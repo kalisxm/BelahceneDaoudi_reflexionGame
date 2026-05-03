@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/head :: head('Profil')}"></head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="planet planet-1"></div>
+<div class="planet planet-2"></div>
+
+<div class="page-content">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main style="max-width:800px; margin:0 auto; padding:2rem 1.5rem;">
+
+        <!-- En-tête -->
+        <div style="text-align:center; margin-bottom:2.5rem;">
+            <p class="subtitle-space" style="margin-bottom:0.5rem;">DOSSIER COSMONAUTE</p>
+            <h1 class="title-neon" style="font-size:1.8rem;"
+                th:text="${user.name}">Astronaute</h1>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.3rem;"
+               th:text="${user.email}">email@exemple.com</p>
+        </div>
+
+        <!-- Statistiques globales -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr));
+                    gap:1rem; margin-bottom:2.5rem;">
+            <div class="space-card" style="padding:1.25rem; text-align:center;">
+                <div style="font-size:2rem; margin-bottom:0.3rem;">🎯</div>
+                <div style="font-family:var(--font-title); font-size:1.5rem;
+                            color:var(--neon-cyan);"
+                     th:text="${completedLevels}">0</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); letter-spacing:1px;
+                            font-family:var(--font-title);">
+                    NIVEAUX COMPLÉTÉS
+                </div>
+            </div>
+            <div class="space-card" style="padding:1.25rem; text-align:center;">
+                <div style="font-size:2rem; margin-bottom:0.3rem;">🌌</div>
+                <div style="font-family:var(--font-title); font-size:1.5rem;
+                            color:var(--neon-purple);"
+                     th:text="${totalLevels}">3</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); letter-spacing:1px;
+                            font-family:var(--font-title);">
+                    TOTAL MISSIONS
+                </div>
+            </div>
+            <div class="space-card" style="padding:1.25rem; text-align:center;">
+                <div style="font-size:2rem; margin-bottom:0.3rem;">💾</div>
+                <div style="font-family:var(--font-title); font-size:1.5rem;
+                            color:var(--neon-blue);"
+                     th:text="${savedGames.size()}">0</div>
+                <div style="font-size:0.7rem; color:var(--text-muted); letter-spacing:1px;
+                            font-family:var(--font-title);">
+                    PARTIES SAUVEGARDÉES
+                </div>
+            </div>
+        </div>
+
+        <!-- Progression par niveau -->
+        <h2 style="font-family:var(--font-title); color:var(--neon-purple);
+                    font-size:0.85rem; letter-spacing:3px; margin-bottom:1rem;">
+            📊 PROGRESSION PAR NIVEAU
+        </h2>
+
+        <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:2.5rem;">
+            <div th:each="level : ${#numbers.sequence(1, 3)}" class="space-card"
+                 style="padding:1rem; display:flex; align-items:center;
+                        justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+                <div style="display:flex; align-items:center; gap:1rem;">
+                    <span th:class="'level-badge level-' + ${level}"
+                          th:text="'NIVEAU ' + ${level}">NIVEAU 1</span>
+                    <div>
+                        <div style="font-family:var(--font-title); font-size:0.75rem;
+                                    color:var(--text-primary);"
+                             th:text="${level == 1} ? 'Mission Débutant' :
+                                       (${level == 2} ? 'Mission Intermédiaire' :
+                                        'Mission Expert')">
+                            Mission
+                        </div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);"
+                             th:text="${level == 1} ? '4 bouteilles · 3 couleurs' :
+                                       (${level == 2} ? '6 bouteilles · 4 couleurs' :
+                                        '7 bouteilles · 5 couleurs')">
+                        </div>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <!-- Niveau complété -->
+                    <th:block th:each="p : ${progressList}"
+                              th:if="${p.level == level and p.completed}">
+                        <div style="color:#86efac; font-family:var(--font-title);
+                                    font-size:0.75rem;">
+                            ✅ COMPLÉTÉ
+                        </div>
+                        <div style="color:var(--neon-cyan); font-size:0.8rem;">
+                            ⏱ Meilleur : <strong th:text="${p.bestTime} + 's'">0s</strong>
+                        </div>
+                    </th:block>
+                    <!-- Niveau non complété -->
+                    <th:block th:unless="${#lists.size(progressList.?[level == __${level}__ and completed]) > 0}">
+                        <div style="color:var(--text-muted); font-size:0.75rem;
+                                    font-family:var(--font-title);">
+                            ⬜ NON COMPLÉTÉ
+                        </div>
+                    </th:block>
+                </div>
+                <a th:href="@{/game/level/{l}(l=${level})}"
+                   class="btn-space btn-cyan"
+                   style="padding:0.4rem 0.9rem; font-size:0.7rem;">
+                    JOUER
+                </a>
+            </div>
+        </div>
+
+        <!-- Parties sauvegardées -->
+        <h2 style="font-family:var(--font-title); color:var(--neon-purple);
+                    font-size:0.85rem; letter-spacing:3px; margin-bottom:1rem;">
+            💾 PARTIES SAUVEGARDÉES
+        </h2>
+
+        <div th:if="${savedGames.isEmpty()}"
+             style="color:var(--text-muted); font-size:0.85rem; text-align:center;
+                    padding:2rem;">
+            Aucune partie sauvegardée.
+        </div>
+
+        <div th:if="${!savedGames.isEmpty()}"
+             style="display:flex; flex-direction:column; gap:0.75rem;">
+            <div th:each="sg : ${savedGames}" class="space-card"
+                 style="padding:1rem; display:flex; align-items:center;
+                        justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+                <div style="display:flex; align-items:center; gap:1rem;">
+                    <span th:class="'level-badge level-' + ${sg.level}"
+                          th:text="'NIVEAU ' + ${sg.level}">NIVEAU 1</span>
+                    <div>
+                        <div style="font-family:var(--font-title); font-size:0.75rem;
+                                    color:var(--text-primary);">
+                            ⏱ <span th:text="${sg.elapsedTime} + ' secondes'">0s</span>
+                        </div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">
+                            Sauvegardé le
+                            <span th:text="${#temporals.format(sg.savedAt, 'dd/MM/yyyy HH:mm')}">
+                                01/01/2025
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <a th:href="@{/game/resume/{id}(id=${sg.id})}"
+                       class="btn-space btn-cyan"
+                       style="padding:0.4rem 0.9rem; font-size:0.7rem;">
+                        ▶ REPRENDRE
+                    </a>
+                    <form th:action="@{/game/delete-save/{id}(id=${sg.id})}"
+                          method="post" style="display:inline;">
+                        <input type="hidden" th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn-space btn-danger"
+                                onclick="return confirm('Supprimer cette sauvegarde ?')">
+                            🗑
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script th:src="@{/static/js/starfield.js}"></script>
+</body>
+</html>

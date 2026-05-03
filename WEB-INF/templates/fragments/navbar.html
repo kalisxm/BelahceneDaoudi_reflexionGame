@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav class="navbar" th:fragment="navbar">
+    <a th:href="@{/menu}" class="navbar-brand">🚀 COLOR WATER SORT</a>
+
+    <ul class="navbar-nav">
+        <li>
+            <a th:href="@{/menu}"
+               th:classappend="${#httpServletRequest.requestURI == '/menu'} ? 'active' : ''">
+                MISSIONS
+            </a>
+        </li>
+        <li>
+            <a th:href="@{/profile}"
+               th:classappend="${#httpServletRequest.requestURI == '/profile'} ? 'active' : ''">
+                PROFIL
+            </a>
+        </li>
+        <li sec:authorize="isAuthenticated()">
+            <span style="color: var(--text-muted); font-family: var(--font-title);
+                         font-size: 0.65rem; letter-spacing: 1px;">
+                👨‍🚀 <span sec:authentication="name"></span>
+            </span>
+        </li>
+        <li>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn-space btn-cyan"
+                        style="padding: 0.35rem 0.9rem; font-size: 0.65rem;">
+                    DÉCONNEXION
+                </button>
+            </form>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

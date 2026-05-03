@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/head :: head('Jouer')}"></head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="planet planet-1"></div>
+<div class="planet planet-2"></div>
+
+<div class="page-content">
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <main style="max-width:900px; margin:0 auto; padding:1.5rem;">
+
+        <!-- En-tête du jeu -->
+        <div style="display:flex; align-items:center; justify-content:space-between;
+                    flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <a th:href="@{/menu}" class="btn-space btn-cyan"
+                   style="padding:0.4rem 0.8rem; font-size:0.65rem;">
+                    ← MENU
+                </a>
+                <span th:class="'level-badge level-' + ${level}"
+                      th:text="'NIVEAU ' + ${level}">NIVEAU 1</span>
+            </div>
+
+            <!-- Chronomètre -->
+            <div style="font-family:var(--font-title); font-size:1.4rem;
+                        color:var(--neon-cyan); text-shadow:0 0 15px var(--neon-cyan);">
+                ⏱ <span id="timer">00:00</span>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button id="undoBtn" class="btn-space btn-cyan"
+                        style="padding:0.4rem 0.8rem; font-size:0.65rem;"
+                        onclick="undoMove()">
+                    ↩ ANNULER
+                </button>
+                <button id="saveBtn" class="btn-space btn-primary"
+                        style="padding:0.4rem 0.8rem; font-size:0.65rem;"
+                        onclick="saveGame()">
+                    💾 SAUVEGARDER
+                </button>
+            </div>
+        </div>
+
+        <!-- Message de statut -->
+        <div id="statusMsg" style="display:none; margin-bottom:1rem;"></div>
+
+        <!-- Zone de jeu -->
+        <div id="gameArea" class="space-card" style="padding:2rem; min-height:350px;
+             display:flex; align-items:center; justify-content:center;">
+            <div id="bottlesContainer"
+                 style="display:flex; flex-wrap:wrap; gap:1.5rem;
+                        align-items:flex-end; justify-content:center;">
+                <!-- Bouteilles générées par JavaScript -->
+            </div>
+        </div>
+
+        <!-- Aide -->
+        <div style="text-align:center; margin-top:1rem; color:var(--text-muted);
+                    font-size:0.75rem; font-family:var(--font-title); letter-spacing:1px;">
+            CLIQUEZ SUR UNE BOUTEILLE POUR LA SÉLECTIONNER, PUIS SUR UNE AUTRE POUR VERSER
+        </div>
+
+    </main>
+</div>
+
+<!-- Overlay de victoire -->
+<div id="victoryOverlay" style="display:none; position:fixed; inset:0; z-index:100;
+     background:rgba(3,7,18,0.92); backdrop-filter:blur(8px);
+     align-items:center; justify-content:center;">
+    <div class="space-card" style="padding:3rem; text-align:center; max-width:400px; width:90%;">
+        <div style="font-size:4rem; margin-bottom:1rem;">🏆</div>
+        <h2 class="title-neon" style="font-size:1.5rem; margin-bottom:0.5rem;">
+            MISSION ACCOMPLIE !
+        </h2>
+        <p style="color:var(--text-muted); margin-bottom:1rem;">Niveau <span id="victoryLevel"></span> complété</p>
+        <div style="font-family:var(--font-title); font-size:2rem; color:var(--neon-cyan);
+                    margin-bottom:2rem; text-shadow:0 0 20px var(--neon-cyan);">
+            ⏱ <span id="victoryTime"></span>
+        </div>
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+            <a th:href="@{/menu}" class="btn-space btn-cyan">← MENU</a>
+            <a id="nextLevelBtn" class="btn-space btn-primary" style="display:none;">
+                NIVEAU SUIVANT →
+            </a>
+            <button onclick="restartLevel()" class="btn-space btn-primary">
+                🔄 REJOUER
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Données injectées par Thymeleaf -->
+<script th:inline="javascript">
+    const GAME_LEVEL        = /*[[${level}]]*/        1;
+    const INITIAL_BOTTLES   = /*[[${bottlesJson}]]*/  '[]';
+    const INITIAL_ELAPSED   = /*[[${elapsedTime}]]*/  0;
+    const IS_RESUMING       = /*[[${resuming}]]*/     false;
+    const CSRF_TOKEN        = /*[[${_csrf.token}]]*/  '';
+    const CSRF_HEADER       = /*[[${_csrf.headerName}]]*/ 'X-CSRF-TOKEN';
+    const CONTEXT_PATH      = /*[[@{/}]]*/ '/';
+</script>
+
+<script th:src="@{/static/js/starfield.js}"></script>
+<script th:src="@{/static/js/game.js}"></script>
+</body>
+</html>

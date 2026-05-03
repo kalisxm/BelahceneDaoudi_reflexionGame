@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/head :: head('Connexion')}"></head>
+<body>
+
+<!-- Fond étoilé animé -->
+<canvas id="starfield"></canvas>
+
+<!-- Planètes décoratives -->
+<div class="planet planet-1"></div>
+<div class="planet planet-2"></div>
+
+<div class="page-content" style="display:flex; align-items:center;
+     justify-content:center; min-height:100vh; padding:2rem;">
+
+    <!-- Extraterrestre gauche (flottant) -->
+    <div class="float-slow" style="position:fixed; left:6%; top:25%; z-index:1; opacity:0.85;">
+        <svg width="90" height="120" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Corps -->
+            <ellipse cx="50" cy="78" rx="28" ry="35" fill="#4c1d95" opacity="0.9"/>
+            <!-- Tête -->
+            <ellipse cx="50" cy="38" rx="30" ry="28" fill="#5b21b6"/>
+            <!-- Yeux -->
+            <ellipse cx="38" cy="35" rx="10" ry="12" fill="#00f5ff" opacity="0.9"/>
+            <ellipse cx="62" cy="35" rx="10" ry="12" fill="#00f5ff" opacity="0.9"/>
+            <circle cx="38" cy="35" r="5" fill="#0a0e1a"/>
+            <circle cx="62" cy="35" r="5" fill="#0a0e1a"/>
+            <!-- Reflets yeux -->
+            <circle cx="40" cy="33" r="2" fill="white" opacity="0.8"/>
+            <circle cx="64" cy="33" r="2" fill="white" opacity="0.8"/>
+            <!-- Antennes -->
+            <line x1="35" y1="12" x2="28" y2="2" stroke="#a855f7" stroke-width="2"/>
+            <circle cx="28" cy="2" r="3" fill="#a855f7"/>
+            <line x1="65" y1="12" x2="72" y2="2" stroke="#a855f7" stroke-width="2"/>
+            <circle cx="72" cy="2" r="3" fill="#a855f7"/>
+            <!-- Sourire -->
+            <path d="M 38 52 Q 50 60 62 52" stroke="#00f5ff" stroke-width="2" fill="none"/>
+            <!-- Bras -->
+            <ellipse cx="18" cy="80" rx="8" ry="18" fill="#4c1d95" transform="rotate(-15 18 80)"/>
+            <ellipse cx="82" cy="80" rx="8" ry="18" fill="#4c1d95" transform="rotate(15 82 80)"/>
+            <!-- Jambes -->
+            <ellipse cx="38" cy="112" rx="8" ry="14" fill="#4c1d95"/>
+            <ellipse cx="62" cy="112" rx="8" ry="14" fill="#4c1d95"/>
+        </svg>
+    </div>
+
+    <!-- Extraterrestre droite (petit, flottant différemment) -->
+    <div style="position:fixed; right:8%; top:60%; z-index:1; opacity:0.6;
+                animation: floatSlow 5s ease-in-out infinite reverse;">
+        <svg width="55" height="70" viewBox="0 0 100 130" fill="none">
+            <ellipse cx="50" cy="78" rx="28" ry="35" fill="#1e3a5f" opacity="0.9"/>
+            <ellipse cx="50" cy="38" rx="30" ry="28" fill="#1e40af"/>
+            <ellipse cx="38" cy="35" rx="10" ry="12" fill="#a855f7" opacity="0.9"/>
+            <ellipse cx="62" cy="35" rx="10" ry="12" fill="#a855f7" opacity="0.9"/>
+            <circle cx="38" cy="35" r="5" fill="#0a0e1a"/>
+            <circle cx="62" cy="35" r="5" fill="#0a0e1a"/>
+            <circle cx="40" cy="33" r="2" fill="white" opacity="0.8"/>
+            <circle cx="64" cy="33" r="2" fill="white" opacity="0.8"/>
+            <line x1="35" y1="12" x2="28" y2="2" stroke="#00f5ff" stroke-width="2"/>
+            <circle cx="28" cy="2" r="3" fill="#00f5ff"/>
+            <line x1="65" y1="12" x2="72" y2="2" stroke="#00f5ff" stroke-width="2"/>
+            <circle cx="72" cy="2" r="3" fill="#00f5ff"/>
+        </svg>
+    </div>
+
+    <!-- Conteneur principal -->
+    <div style="position:relative; width:100%; max-width:420px;">
+
+        <!-- Astronaute accroché à la bulle (en haut à droite) -->
+        <div style="position:absolute; top:-90px; right:-25px; z-index:2;" class="float-anim">
+            <svg width="95" height="125" viewBox="0 0 100 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Corde -->
+                <line x1="30" y1="120" x2="30" y2="88" stroke="#94a3b8" stroke-width="2"
+                      stroke-dasharray="4,3"/>
+                <!-- Corps combinaison -->
+                <ellipse cx="50" cy="82" rx="25" ry="30" fill="#1e3a5f"/>
+                <!-- Casque -->
+                <circle cx="50" cy="47" r="28" fill="#1e3a5f"/>
+                <!-- Visière -->
+                <circle cx="50" cy="47" r="22" fill="#0ea5e9" opacity="0.25"/>
+                <ellipse cx="50" cy="47" rx="16" ry="14" fill="#0c4a6e" opacity="0.8"/>
+                <!-- Yeux dans le casque -->
+                <circle cx="46" cy="44" r="3" fill="#fbbf24"/>
+                <circle cx="54" cy="44" r="3" fill="#fbbf24"/>
+                <!-- Sourire -->
+                <path d="M 44 52 Q 50 57 56 52" stroke="#fbbf24" stroke-width="1.5" fill="none"/>
+                <!-- Reflet casque -->
+                <ellipse cx="38" cy="38" rx="6" ry="4" fill="white" opacity="0.15"
+                         transform="rotate(-30 38 38)"/>
+                <!-- Bras -->
+                <ellipse cx="22" cy="80" rx="7" ry="16" fill="#1e3a5f"
+                         transform="rotate(-20 22 80)"/>
+                <ellipse cx="78" cy="80" rx="7" ry="16" fill="#1e3a5f"
+                         transform="rotate(20 78 80)"/>
+                <!-- Gants -->
+                <circle cx="16" cy="92" r="6" fill="#0f766e"/>
+                <circle cx="84" cy="92" r="6" fill="#0f766e"/>
+                <!-- Jambes -->
+                <ellipse cx="40" cy="110" rx="8" ry="10" fill="#1e3a5f"/>
+                <ellipse cx="60" cy="110" rx="8" ry="10" fill="#1e3a5f"/>
+                <!-- Bottes -->
+                <ellipse cx="40" cy="118" rx="9" ry="5" fill="#0f766e"/>
+                <ellipse cx="60" cy="118" rx="9" ry="5" fill="#0f766e"/>
+                <!-- Panneau combinaison -->
+                <rect x="44" y="70" width="12" height="8" rx="2" fill="#0ea5e9" opacity="0.5"/>
+                <circle cx="50" cy="74" r="2" fill="#00f5ff" opacity="0.8"/>
+            </svg>
+        </div>
+
+        <!-- Titre -->
+        <div style="text-align:center; margin-bottom:2rem;">
+            <h1 class="title-neon" style="font-size:1.7rem; margin-bottom:0.4rem;">
+                COLOR WATER SORT
+            </h1>
+            <p class="subtitle-space">SPACE EDITION</p>
+        </div>
+
+        <!-- Bulle de connexion -->
+        <div class="space-card" style="padding:2rem;">
+
+            <!-- Onglets -->
+            <div class="auth-tabs">
+                <a th:href="@{/login}"  class="auth-tab active">CONNEXION</a>
+                <a th:href="@{/register}" class="auth-tab">INSCRIPTION</a>
+            </div>
+
+            <!-- Messages -->
+            <div th:if="${loginError}" class="alert alert-error"
+                 th:text="${loginError}"></div>
+            <div th:if="${logoutMessage}" class="alert alert-success"
+                 th:text="${logoutMessage}"></div>
+            <div th:if="${param.registered}" class="alert alert-success">
+                Compte créé ! Vous pouvez maintenant vous connecter.
+            </div>
+
+            <!-- Formulaire de connexion (traité par Spring Security) -->
+            <form th:action="@{/login}" method="post">
+                <div style="margin-bottom:1rem;">
+                    <label class="form-label" for="email">EMAIL</label>
+                    <input type="email" id="email" name="email"
+                           class="space-input"
+                           placeholder="cosmonaute@espace.com"
+                           required autocomplete="email"/>
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <label class="form-label" for="password">MOT DE PASSE</label>
+                    <input type="password" id="password" name="password"
+                           class="space-input"
+                           placeholder="••••••••"
+                           required autocomplete="current-password"/>
+                </div>
+
+                <!-- Token CSRF Spring Security -->
+                <input type="hidden" th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+
+                <button type="submit" class="btn-space btn-primary"
+                        style="width:100%;">
+                    DÉCOLLER 🚀
+                </button>
+            </form>
+
+            <div style="text-align:center; margin-top:1rem;">
+                <a th:href="@{/register}"
+                   style="color:var(--text-muted); font-size:0.8rem; text-decoration:none;">
+                    Pas encore de compte ?
+                    <span style="color:var(--neon-cyan);">S'inscrire</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/static/js/starfield.js}"></script>
+</body>
+</html>
